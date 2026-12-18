@@ -43,6 +43,18 @@ The script installs dependencies into `.venv`, seeds `demo.db` using the actual 
 
 `evaluation-baseline.json` records the results on the built-in synthetic dataset, including finding precision and recall, false positives per PR, clean-case false-positive rate, p50/p95 latency, and token/cost totals. The sample dataset is intentionally small and covers the known static rules. It should be expanded using independently labeled, real-world PRs before making general accuracy claims. Add `--use-model` to measure the configured LLM and semantic retrieval on the same cases.
 
+The same 12-case synthetic benchmark was run against real Gemini generation and embeddings. The results are saved in `evaluation-gemini.json`.
+
+| Metric | Static baseline | Static + Gemini Flash-Lite |
+|---|---:|---:|
+| Completed cases | 12/12 | 12/12 |
+| Finding precision | 100% | 85.7% |
+| Recall (six seeded security issues) | 100% | 100% |
+| Clean-PR false-positive rate | 0/6 | 1/6 |
+| Estimated model cost | $0 | $0 (free-tier configuration) |
+
+The live [synthetic PR test](https://github.com/HarshaNaidu11/reviewbot-test/pull/1) demonstrates a separate correctness finding from Gemini alongside a static security finding, both published as inline comments. The benchmark results are limited to the labeled synthetic cases.
+
 ## Production-style Docker deployment
 
 Start Docker Desktop. In PowerShell from the project directory, copy the configuration template:
@@ -66,8 +78,17 @@ Compose runs PostgreSQL with pgvector, Redis, Alembic migrations, FastAPI, Celer
 1. Create a dedicated test repository and register a GitHub App under GitHub Settings → Developer settings → GitHub Apps.
 2. Start the API and expose `/webhooks/github` using a trusted HTTPS tunnel or deployed HTTPS service. For a dedicated development repository containing synthetic data, GitHub's [Smee webhook forwarding quickstart](https://docs.github.com/en/apps/creating-github-apps/writing-code-for-a-github-app/quickstart) also works. Create a channel, keep its address private and run `npx --yes --package=smee-client smee --url YOUR_CHANNEL_URL --path /webhooks/github --port 8001` if your local API uses port 8001. Enter the tunnel endpoint or Smee channel URL as the App webhook URL and enter the same value of `GITHUB_WEBHOOK_SECRET` from `.env`.
 3. Set repository permission **Contents → Read-only** and **Pull requests → Read and write**. Subscribe to **Pull request** events. Install the App only on the test repository initially.
-4. Save the App ID in `GITHUB_APP_ID`. Generate its private key and copy the `.pem` into `secrets/github-app.pem`. Set `GITHUB_PRIVATE_KEY_PATH=/run/keys/github-app.pem` for Compose. Local workers use the full local file path. Never commit the private key or `.env`.
+4. Save the App ID in `GITHUB_APP_ID` and generate its private key. Copy the `.pem` into `secrets/github-app.pem`. The Compose worker mounts this path read-only and uses `/run/keys/github-app.pem` inside its container. For local workers set `GITHUB_PRIVATE_KEY_PATH=secrets/github-app.pem`. Never commit the private key or `.env`.
 5. Keep `PUBLISH_REVIEWS=false` for the first PR. The worker stores findings for inspection in the dashboard. Once the findings are correct, set `PUBLISH_REVIEWS=true`, run `docker compose up -d --force-recreate worker`, and push a new PR commit to trigger a live inline review.
+
+For local Docker deployment with the Smee development channel, set `SMEE_PROXY_URL` in `.env`. Stop any standalone Smee client and local worker for the same GitHub App before starting the containerized forwarder, so only one deployment receives and processes each event. Start the complete stack with:
+
+```powershell
+docker compose --profile live up --build -d --wait
+docker compose --profile live ps
+```
+
+The `live` profile includes the webhook forwarder and sends deliveries directly to the API over the Compose network. Use `PORT=8002` if a local development server is already occupying port 8000.
 
 The optional `GITHUB_TOKEN` is intended for local testing with a suitably scoped fine-grained token. The GitHub App is the preferred production integration.
 

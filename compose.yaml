@@ -88,6 +88,16 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+  webhook-forwarder:
+    image: node:22-alpine
+    profiles: [live]
+    restart: unless-stopped
+    environment:
+      SMEE_PROXY_URL: ${SMEE_PROXY_URL:-}
+    command: [sh, -c, 'test -n "$$SMEE_PROXY_URL" && exec npx --yes --package=smee-client@5.0.0 smee --url "$$SMEE_PROXY_URL" --target http://api:8000/webhooks/github']
+    depends_on:
+      api:
+        condition: service_healthy
 volumes:
   postgres_data:
   redis_data:
