@@ -534,3 +534,10 @@ The next portfolio project selected by the student is the production RAG service
 - [Google AI Studio key management](https://aistudio.google.com/apikey)
 - [Gemini API pricing and free-tier availability](https://aistudio.google.com/docs/pricing)
 - [Project README and startup guide](../README.md)
+
+
+## 13. Dashboard design update
+
+The student requested a more polished and organized interface. The dashboard was redesigned with a light slate and teal palette, deep navy navigation, a readable system/Inter type stack, clear metric hierarchy, responsive review history and detail panels, a dedicated sign-in view and a persisted dark theme. Existing review filters, refresh, status, usage and feedback controls retain their API behavior. The latest review is selected initially, and changing filters selects a matching review. Findings now show exact source evidence and a distinct suggested-fix panel. The responsive layout constrains tables to their scrolling container and keeps authentication controls accessible on narrow screens.
+
+The API container was rebuilt in place. A separate disposable SQLite-based demo deployment with 12 synthetic reviews was used to verify sign-in, review selection, finding evidence, feedback updating precision, and both visual themes. The actual Reviewbot API remained healthy.
