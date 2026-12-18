@@ -1,0 +1,45 @@
+name: Test review bot
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m app.evaluate --output /tmp/evaluation.json
+      - run: docker compose --env-file .env.example config --quiet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-report
+          path: /tmp/evaluation.json
+  container-smoke:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_WEBHOOK_SECRET: ci-synthetic-webhook-secret
+      DASHBOARD_TOKEN: ci-synthetic-dashboard-token
+      POSTGRES_PASSWORD: ci-test-password
+      GITHUB_APP_ID: ''
+      GITHUB_TOKEN: ''
+      LLM_MODEL: ''
+      EMBEDDING_MODEL: ''
+      PUBLISH_REVIEWS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: docker compose --env-file .env.example up --build -d --wait postgres redis api
+      - run: docker compose --env-file .env.example run --rm --no-deps migrate sh -c 'python -m app.demo --database "$DATABASE_URL"'
+      - run: docker compose --env-file .env.example up -d --wait worker beat
+      - run: python tests/container_smoke.py
+      - if: failure()
+        run: docker compose --env-file .env.example logs --tail=100
+      - if: always()
+        run: docker compose --env-file .env.example down -v

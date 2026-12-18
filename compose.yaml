@@ -1,0 +1,93 @@
+x-app-env: &app-env
+  GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:?Set GITHUB_WEBHOOK_SECRET in .env}
+  DATABASE_URL: postgresql+psycopg://reviewbot:${POSTGRES_PASSWORD}@postgres:5432/reviewbot
+  REDIS_URL: redis://redis:6379/0
+  DASHBOARD_TOKEN: ${DASHBOARD_TOKEN:?Set DASHBOARD_TOKEN in .env}
+  GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+  GITHUB_PRIVATE_KEY_PATH: ${GITHUB_PRIVATE_KEY_PATH:-}
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  PUBLISH_REVIEWS: ${PUBLISH_REVIEWS:-false}
+  LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  LLM_MODEL: ${LLM_MODEL:-}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+  MAX_OUTPUT_TOKENS: ${MAX_OUTPUT_TOKENS:-3000}
+  LLM_INPUT_COST_PER_MILLION: ${LLM_INPUT_COST_PER_MILLION:-0}
+  LLM_OUTPUT_COST_PER_MILLION: ${LLM_OUTPUT_COST_PER_MILLION:-0}
+  EMBEDDING_COST_PER_MILLION: ${EMBEDDING_COST_PER_MILLION:-0}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reviewbot
+      POSTGRES_USER: reviewbot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U reviewbot -d reviewbot]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  migrate:
+    build: .
+    environment: *app-env
+    command: [python, -m, alembic, upgrade, head]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    build: .
+    restart: unless-stopped
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '127.0.0.1:${PORT:-8000}:8000'
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8000/health", timeout=3)']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      GITHUB_PRIVATE_KEY_PATH: /run/keys/github-app.pem
+    command: [celery, -A, app.tasks:celery, worker, --loglevel=INFO, --concurrency=2]
+    volumes:
+      - './secrets:/run/keys:ro'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  beat:
+    build: .
+    restart: unless-stopped
+    environment: *app-env
+    command: [celery, -A, app.tasks:celery, beat, --loglevel=INFO, --schedule=/tmp/reviewbot-beat]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,210 @@
+{
+  "mode": "static",
+  "case_count": 12,
+  "completed": 12,
+  "precision": 1.0,
+  "recall": 1.0,
+  "false_positive_rate_clean_prs": 0.0,
+  "false_positives_per_pr": 0.0,
+  "true_positives": 6,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "total_cost_usd": 0.0,
+  "average_cost_usd_per_pr": 0.0,
+  "median_latency_ms": 907.0,
+  "p95_latency_ms": 958,
+  "cases": [
+    {
+      "case": "unsafe-eval",
+      "status": "completed",
+      "expected_lines": [
+        2
+      ],
+      "found_lines": [
+        2
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 958
+    },
+    {
+      "case": "safe-int",
+      "status": "completed",
+      "expected_lines": [],
+      "found_lines": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 914
+    },
+    {
+      "case": "sql-injection",
+      "status": "completed",
+      "expected_lines": [
+        2
+      ],
+      "found_lines": [
+        2
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 831
+    },
+    {
+      "case": "bound-parameters",
+      "status": "completed",
+      "expected_lines": [],
+      "found_lines": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 930
+    },
+    {
+      "case": "shell-injection",
+      "status": "completed",
+      "expected_lines": [
+        3
+      ],
+      "found_lines": [
+        3
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 941
+    },
+    {
+      "case": "safe-process",
+      "status": "completed",
+      "expected_lines": [],
+      "found_lines": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 932
+    },
+    {
+      "case": "dynamic-exec",
+      "status": "completed",
+      "expected_lines": [
+        2
+      ],
+      "found_lines": [
+        2
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 888
+    },
+    {
+      "case": "safe-constant",
+      "status": "completed",
+      "expected_lines": [],
+      "found_lines": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 878
+    },
+    {
+      "case": "alias-shell",
+      "status": "completed",
+      "expected_lines": [
+        3
+      ],
+      "found_lines": [
+        3
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 901
+    },
+    {
+      "case": "unchanged-risk",
+      "status": "completed",
+      "expected_lines": [],
+      "found_lines": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 879
+    },
+    {
+      "case": "multiline-sql",
+      "status": "completed",
+      "expected_lines": [
+        3
+      ],
+      "found_lines": [
+        3
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 913
+    },
+    {
+      "case": "clean-refactor",
+      "status": "completed",
+      "expected_lines": [],
+      "found_lines": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 890
+    }
+  ]
+}
