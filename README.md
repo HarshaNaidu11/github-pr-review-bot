@@ -90,6 +90,14 @@ docker compose --profile live ps
 
 The `live` profile includes the webhook forwarder and sends deliveries directly to the API over the Compose network. Use `PORT=8002` if a local development server is already occupying port 8000.
 
+## Verified deployment
+
+The local Windows Docker Desktop deployment completed an actual GitHub review on [test PR #2](https://github.com/HarshaNaidu11/reviewbot-test/pull/2). The signed webhook was forwarded to the container API, the Redis/Celery worker processed it on its first attempt, and the resulting two inline GitHub comments reported the deliberately injected shell-command vulnerability and division-by-zero bug.
+
+The PostgreSQL database retained the previous live review during the cutover and stored seven 3,072-dimensional vectors, including chunks from the separate `validation.py` helper. Replaying the recorded delivery returned `already_accepted` without an additional review. Feedback for the four confirmed synthetic defects persisted through the authenticated dashboard API. The Docker smoke-test workflow independently verifies PostgreSQL, webhook signatures, deduplication and Celery dispatch on a Linux runner.
+
+For this local deployment the dashboard is served at [http://127.0.0.1:8002/](http://127.0.0.1:8002/). Retrieve your dashboard token from your local `.env` file.
+
 The optional `GITHUB_TOKEN` is intended for local testing with a suitably scoped fine-grained token. The GitHub App is the preferred production integration.
 
 ## Connect an AI model
